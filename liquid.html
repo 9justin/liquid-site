@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LIQUID — Plateforme</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a84c;--gold-light:#e8c96e;--gold-dim:rgba(201,168,76,0.15);
+  --dark:#0a0a0a;--dark2:#111111;--dark3:#1a1a1a;--dark4:#222222;
+  --cream:#f5f0e8;--muted:#6b6b6b;
+  --border:rgba(201,168,76,0.18);--border2:rgba(255,255,255,0.06);
+  --green:#2ecc71;--red:#e74c3c;--blue:#3498db;--orange:#f39c12;
+  --radius:6px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--cream);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--dark2)}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+.page{display:none;min-height:100vh}.page.active{display:block}
+
+/* AUTH */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 30% 50%,rgba(201,168,76,.07) 0%,transparent 60%)}
+.auth-card{width:100%;max-width:420px;background:var(--dark2);border:1px solid var(--border);border-radius:var(--radius);padding:44px 36px}
+.auth-logo{font-family:'Cormorant Garamond',serif;font-size:2.2rem;letter-spacing:.3em;color:var(--gold);font-weight:300;text-align:center;margin-bottom:6px}
+.auth-sub{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:32px}
+.auth-tabs{display:flex;margin-bottom:28px;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.auth-tab{flex:1;padding:10px;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;background:none;border:none;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.auth-tab.active{background:var(--gold);color:var(--dark);font-weight:700}
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+.form-input,.form-select{width:100%;padding:11px 14px;background:var(--dark3);border:1px solid var(--border2);border-radius:4px;color:var(--cream);font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-input:focus,.form-select:focus{border-color:var(--gold)}
+.form-select option{background:var(--dark3)}
+.btn-main{display:block;width:100%;padding:13px;background:var(--gold);color:var(--dark);border:none;border-radius:4px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.btn-main:hover{background:var(--gold-light)}
+.btn-sm{display:inline-block;padding:7px 16px;font-size:.65rem;width:auto;letter-spacing:.13em;text-transform:uppercase;font-weight:600;cursor:pointer;border-radius:4px;font-family:'DM Sans',sans-serif;transition:all .2s}
+.b-gold-btn{background:var(--gold);color:var(--dark);border:none}.b-gold-btn:hover{background:var(--gold-light)}
+.b-outline-btn{background:none;border:1px solid var(--gold);color:var(--gold)}.b-outline-btn:hover{background:var(--gold-dim)}
+.b-red-btn{background:var(--red);color:#fff;border:none}.b-red-btn:hover{background:#c0392b}
+.auth-switch{text-align:center;margin-top:18px;font-size:.8rem;color:var(--muted)}
+.auth-switch span{color:var(--gold);cursor:pointer;text-decoration:underline}
+.err-msg{color:var(--red);font-size:.76rem;margin-top:6px;display:none;padding:6px 10px;background:rgba(231,76,60,.1);border-radius:3px}
+.ok-msg{color:var(--green);font-size:.76rem;margin-top:6px;display:none;padding:6px 10px;background:rgba(46,204,113,.1);border-radius:3px}
+
+/* LAYOUT */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--dark2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:50;transition:transform .3s}
+.sb-logo{padding:26px 22px 18px;font-family:'Cormorant Garamond',serif;font-size:1.55rem;letter-spacing:.25em;color:var(--gold);font-weight:300;border-bottom:1px solid var(--border)}
+.sb-logo small{display:block;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-family:'DM Sans',sans-serif;margin-top:3px}
+.sb-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 22px;font-size:.82rem;color:var(--muted);cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;transition:all .18s;position:relative}
+.nav-item:hover{color:var(--cream);background:rgba(255,255,255,.03)}
+.nav-item.active{color:var(--gold);background:var(--gold-dim)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold)}
+.nav-icon{font-size:.95rem;width:18px;text-align:center}
+.nb{margin-left:auto;background:var(--red);color:#fff;font-size:.58rem;padding:2px 6px;border-radius:10px;font-weight:700;display:none}
+.sb-foot{padding:14px 22px;border-top:1px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.user-av{width:32px;height:32px;border-radius:50%;background:var(--gold-dim);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.user-nm{font-size:.78rem;font-weight:600}
+.user-rl{font-size:.6rem;color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
+.logout-btn{width:100%;padding:7px;background:none;border:1px solid var(--border2);border-radius:4px;color:var(--muted);font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.logout-btn:hover{border-color:var(--red);color:var(--red)}
+.main-content{margin-left:240px;flex:1;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:40;padding:14px 28px;background:rgba(10,10,10,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:300}
+.msg-btn{width:34px;height:34px;border-radius:50%;background:var(--dark3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;position:relative;transition:border-color .2s}
+.msg-btn:hover{border-color:var(--gold)}
+.ndot{position:absolute;top:3px;right:3px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--dark2);display:none}
+.content{padding:24px 28px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat-card{background:var(--dark2);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.stat-icon{font-size:1.4rem;margin-bottom:10px}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--gold);font-weight:300}
+.stat-lbl{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+/* CARDS */
+.card{background:var(--dark2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:18px}
+.card-head{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-family:'Cormorant Garamond',serif;font-size:1.1rem}
+.card-body{padding:20px 22px}
+.card-body0{padding:0}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);padding:11px 14px;text-align:left;border-bottom:1px solid var(--border);font-weight:500}
+td{padding:12px 14px;font-size:.84rem;border-bottom:1px solid var(--border2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.bg{background:rgba(46,204,113,.14);color:var(--green)}
+.br{background:rgba(231,76,60,.14);color:var(--red)}
+.bb{background:var(--gold-dim);color:var(--gold)}
+.bbl{background:rgba(52,152,219,.14);color:var(--blue)}
+.bo{background:rgba(243,156,18,.14);color:var(--orange)}
+
+/* DRINKS */
+.drinks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.drink-card{background:var(--dark3);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.drink-card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 36px rgba(201,168,76,.1)}
+.drink-img{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,var(--dark2),var(--dark3));position:relative}
+.drink-tag{position:absolute;top:9px;left:9px;background:var(--gold);color:var(--dark);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:3px;font-weight:700}
+.drink-info{padding:14px}
+.drink-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;margin-bottom:5px}
+.drink-desc{font-size:.76rem;color:var(--muted);line-height:1.55;margin-bottom:12px}
+.drink-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
+.drink-price{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--gold)}
+
+/* CART */
+.cart-panel{position:fixed;right:0;top:0;bottom:0;width:320px;background:var(--dark2);border-left:1px solid var(--border);z-index:60;transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column}
+.cart-panel.open{transform:translateX(0)}
+.cart-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.cart-title{font-family:'Cormorant Garamond',serif;font-size:1.25rem}
+.cart-x{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+.cart-x:hover{color:var(--cream)}
+.cart-items{flex:1;overflow-y:auto;padding:14px}
+.cart-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--dark3);border-radius:4px;margin-bottom:8px}
+.ci-em{font-size:1.7rem}
+.ci-info{flex:1}
+.ci-nm{font-size:.85rem;font-weight:500;margin-bottom:1px}
+.ci-pr{font-size:.75rem;color:var(--gold)}
+.qty-row{display:flex;align-items:center;gap:7px}
+.qty-btn{width:22px;height:22px;border-radius:50%;background:var(--dark4);border:1px solid var(--border);color:var(--cream);font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s}
+.qty-btn:hover{border-color:var(--gold);color:var(--gold)}
+.cart-foot{padding:18px 20px;border-top:1px solid var(--border)}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.cart-total-lbl{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cart-total-val{font-family:'Cormorant Garamond',serif;font-size:1.55rem;color:var(--gold)}
+.cart-empty{text-align:center;color:var(--muted);padding:36px 16px;font-size:.83rem}
+.fab{position:fixed;bottom:22px;right:22px;z-index:55;width:50px;height:50px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;font-size:1.3rem;display:none;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(201,168,76,.35);transition:transform .2s}
+.fab:hover{transform:scale(1.08)}
+.fab-count{position:absolute;top:-3px;right:-3px;width:19px;height:19px;background:var(--red);border-radius:50%;font-size:.6rem;font-weight:700;display:none;align-items:center;justify-content:center;color:#fff;border:2px solid var(--dark2)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--dark2);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem}
+.modal-x{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+.modal-x:hover{color:var(--cream)}
+.modal-body{padding:22px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+/* MESSAGING */
+.msg-layout{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 116px);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.conv-list{background:var(--dark2);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.conv-search-wrap{padding:14px;border-bottom:1px solid var(--border)}
+.conv-search{width:100%;padding:8px 12px;background:var(--dark3);border:1px solid var(--border2);border-radius:4px;color:var(--cream);font-size:.82rem;outline:none;font-family:'DM Sans',sans-serif}
+.conv-item{padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px;transition:background .18s}
+.conv-item:hover{background:var(--dark3)}
+.conv-item.sel{background:var(--gold-dim);border-left:2px solid var(--gold)}
+.conv-av{width:36px;height:36px;border-radius:50%;background:var(--dark4);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.conv-nm{font-size:.84rem;font-weight:600;margin-bottom:1px}
+.conv-prev{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.unread-dot{width:17px;height:17px;background:var(--gold);border-radius:50%;font-size:.58rem;font-weight:700;color:var(--dark);display:flex;align-items:center;justify-content:center;margin-left:auto;flex-shrink:0}
+.chat-area{display:flex;flex-direction:column;background:var(--dark)}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--dark2);display:flex;align-items:center;gap:10px}
+.chat-head-nm{font-weight:600;font-size:.92rem}
+.chat-head-rl{font-size:.65rem;color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
+.chat-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{display:flex;flex-direction:column;max-width:66%}
+.chat-msg.me{align-self:flex-end;align-items:flex-end}
+.chat-msg.them{align-self:flex-start}
+.bubble{padding:9px 13px;border-radius:12px;font-size:.84rem;line-height:1.5;word-break:break-word}
+.chat-msg.me .bubble{background:var(--gold);color:var(--dark);border-bottom-right-radius:3px}
+.chat-msg.them .bubble{background:var(--dark3);color:var(--cream);border-bottom-left-radius:3px}
+.msg-ts{font-size:.6rem;color:var(--muted);margin-top:3px}
+.chat-input-row{padding:14px;border-top:1px solid var(--border);background:var(--dark2);display:flex;gap:8px}
+.chat-inp{flex:1;padding:9px 14px;background:var(--dark3);border:1px solid var(--border2);border-radius:20px;color:var(--cream);font-size:.86rem;outline:none;font-family:'DM Sans',sans-serif;resize:none;transition:border-color .2s}
+.chat-inp:focus{border-color:var(--gold)}
+.send-btn{width:38px;height:38px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s}
+.send-btn:hover{background:var(--gold-light)}
+.chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:10px;font-size:.85rem}
+
+/* TIMELINE */
+.timeline{display:flex;align-items:center;margin:14px 0}
+.tl-step{display:flex;flex-direction:column;align-items:center;flex:1}
+.tl-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.68rem;background:var(--dark3)}
+.tl-dot.done{background:var(--gold);border-color:var(--gold);color:var(--dark);font-weight:700}
+.tl-dot.cur{border-color:var(--gold);color:var(--gold)}
+.tl-lbl{font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:5px;text-align:center}
+.tl-line{flex:1;height:2px;background:var(--border);margin-bottom:22px}
+.tl-line.done{background:var(--gold)}
+
+/* CHART */
+.chart{display:flex;align-items:flex-end;gap:6px;height:130px;padding:0 6px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bar-fill{width:100%;border-radius:3px 3px 0 0;min-height:2px}
+.bar-fill.inc{background:rgba(46,204,113,.25);border:1px solid var(--green)}
+.bar-fill.exp{background:rgba(231,76,60,.2);border:1px solid var(--red)}
+.bar-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase}
+
+/* MISC */
+.tg{color:var(--gold)}.tgr{color:var(--green)}.tr{color:var(--red)}.tm{color:var(--muted)}
+.flex-sb{display:flex;align-items:center;justify-content:space-between}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-state .ei{font-size:2.2rem;margin-bottom:10px}
+.empty-state p{font-size:.84rem;line-height:1.6}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--dark2);border:1px solid var(--border);border-radius:4px;padding:10px 22px;font-size:.8rem;z-index:9999;transition:transform .28s;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.fail{border-color:var(--red);color:var(--red)}
+.ham-btn{display:none;position:fixed;top:14px;left:14px;z-index:200;width:38px;height:38px;background:var(--dark2);border:1px solid var(--border);border-radius:4px;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.ham-btn span{display:block;width:17px;height:1.5px;background:var(--cream)}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:49}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .sb-overlay.open{display:block}.main-content{margin-left:0}
+  .ham-btn{display:flex}.topbar{padding:12px 16px 12px 58px}.content{padding:18px 14px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .msg-layout{grid-template-columns:1fr;height:auto}.conv-list{height:180px}.chat-area{height:400px}
+  .drinks-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .cart-panel{width:100%;max-width:340px}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:1fr 1fr}.drinks-grid{grid-template-columns:1fr 1fr}.auth-card{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="ham-btn" id="hamBtn"><span></span><span></span><span></span></div>
+<div class="sb-overlay" id="sbOverlay"></div>
+
+<!-- ═══ AUTH PAGE ═══ -->
+<div class="page active" id="pageAuth">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">LIQUID</div>
+      <div class="auth-sub">Plateforme de gestion</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="showTab('login')">Connexion</button>
+        <button class="auth-tab" id="tabReg" onclick="showTab('register')">Inscription</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="formLogin">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="loginEmail" placeholder="votre@email.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <input class="form-input" type="password" id="loginPass" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <div class="err-msg" id="loginErr"></div>
+        <button class="btn-main" onclick="doLogin()">Se connecter</button>
+        <p class="auth-switch">Pas de compte ? <span onclick="showTab('register')">S'inscrire</span></p>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="formReg" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input class="form-input" type="text" id="regName" placeholder="Votre nom"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="regEmail" placeholder="votre@email.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <input class="form-input" type="password" id="regPass" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter')doRegister()"/>
+        </div>
+        <div class="err-msg" id="regErr"></div>
+        <div class="ok-msg" id="regOk"></div>
+        <button class="btn-main" onclick="doRegister()">Créer mon compte</button>
+        <p class="auth-switch">Déjà inscrit ? <span onclick="showTab('login')">Se connecter</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP PAGE ═══ -->
+<div class="page" id="pageApp">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-logo">LIQUID<small id="roleLabel">—</small></div>
+      <nav class="sb-nav" id="sidebarNav"></nav>
+      <div class="sb-foot">
+        <div class="user-chip">
+          <div class="user-av" id="userAv">👤</div>
+          <div><div class="user-nm" id="userName">—</div><div class="user-rl" id="userRl">—</div></div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">⬡ Déconnexion</button>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="topbar-title" id="topbarTitle">Tableau de bord</div>
+        <div class="msg-btn" id="msgBtn" title="Messages">💬<div class="ndot" id="ndot"></div></div>
+      </div>
+      <div class="content" id="contentArea"></div>
+    </main>
+  </div>
+</div>
+
+<!-- CART FAB -->
+<button class="fab" id="cartFab" onclick="toggleCart()">
+  🛒<div class="fab-count" id="fabCount">0</div>
+</button>
+
+<!-- CART PANEL -->
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <div class="cart-title">Mon Panier</div>
+    <button class="cart-x" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total-row">
+      <span class="cart-total-lbl">Total</span>
+      <span class="cart-total-val" id="cartTotal">€0.00</span>
+    </div>
+    <button class="btn-main" onclick="placeOrder()">Passer la commande</button>
+  </div>
+</div>
+
+<!-- MODAL: DRINK -->
+<div class="modal-bg" id="mDrink">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="mDrinkTitle">Ajouter une boisson</div>
+      <button class="modal-x" onclick="closeModal('mDrink')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="eid"/>
+      <div class="form-group"><label class="form-label">Nom</label><input class="form-input" type="text" id="ename" placeholder="ex: Mojito Royal"/></div>
+      <div class="form-group"><label class="form-label">Emoji</label><input class="form-input" type="text" id="eemoji" placeholder="🍹" maxlength="4"/></div>
+      <div class="form-group"><label class="form-label">Catégorie</label>
+        <select class="form-select" id="ecat">
+          <option value="cocktail">Cocktail</option>
+          <option value="jus">Jus Premium</option>
+          <option value="smoothie">Smoothie</option>
+          <option value="infusion">Infusion</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><input class="form-input" type="text" id="edesc" placeholder="Ingrédients, saveurs..."/></div>
+      <div class="form-group"><label class="form-label">Prix (€)</label><input class="form-input" type="number" id="eprice" placeholder="8.50" step="0.50" min="0"/></div>
+      <div class="form-group"><label class="form-label">Stock</label><input class="form-input" type="number" id="estock" placeholder="50" min="0"/></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-sm b-outline-btn" onclick="closeModal('mDrink')">Annuler</button>
+      <button class="btn-sm b-gold-btn" onclick="saveDrink()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ORDER -->
+<div class="modal-bg" id="mOrder">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">Détail commande</div>
+      <button class="modal-x" onclick="closeModal('mOrder')">✕</button>
+    </div>
+    <div class="modal-body" id="mOrderBody"></div>
+    <div class="modal-foot" id="mOrderFoot"></div>
+  </div>
+</div>
+
+<!-- MODAL: TRANSACTION -->
+<div class="modal-bg" id="mTx">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">Nouvelle transaction</div>
+      <button class="modal-x" onclick="closeModal('mTx')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Type</label>
+        <select class="form-select" id="txType">
+          <option value="income">Entrée (revenu)</option>
+          <option value="expense">Sortie (dépense)</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><input class="form-input" type="text" id="txDesc" placeholder="ex: Achat ingrédients"/></div>
+      <div class="form-group"><label class="form-label">Montant (€)</label><input class="form-input" type="number" id="txAmount" placeholder="0.00" min="0" step="0.01"/></div>
+      <div class="form-group"><label class="form-label">Référence</label><input class="form-input" type="text" id="txRef" placeholder="ex: FAC-001"/></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-sm b-outline-btn" onclick="closeModal('mTx')">Annuler</button>
+      <button class="btn-sm b-gold-btn" onclick="saveTx()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════ STORAGE ════════ */
+var G = {
+  get: function(k){ try{ return JSON.parse(localStorage.getItem('lq_'+k)||'null') }catch(e){ return null } },
+  set: function(k,v){ localStorage.setItem('lq_'+k, JSON.stringify(v)) }
+};
+function uid(){ return '_'+Math.random().toString(36).slice(2,11) }
+function today(){ return new Date().toISOString().slice(0,10) }
+function daysAgo(n){ var d=new Date(Date.now()-n*86400000); return d.toISOString().slice(0,10) }
+function fmtDt(ts){ return new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+function initDB(){
+  if(!G.get('users')){
+    G.set('users',[
+      {id:'u1',name:'Gérant',email:'mbaindigssemdieudonne@gmail.com',pass:'inconnue',role:'gerant',av:'👑',created:Date.now()},
+      {id:'u2',name:'Comptable',email:'dieudonne@gmail.com',pass:'123456',role:'comptable',av:'📊',created:Date.now()}
+    ]);
+  }
+  if(!G.get('drinks')){
+    G.set('drinks',[
+      {id:'d1',name:'Mojito Royal',emoji:'🍹',cat:'cocktail',desc:'Menthe fraîche, citron vert, sucre de canne.',price:8.5,stock:50},
+      {id:'d2',name:'Sunrise Paradise',emoji:'🌅',cat:'cocktail',desc:'Jus d\'orange, grenadine, citron, gingembre.',price:9.0,stock:40},
+      {id:'d3',name:'Détox Vert',emoji:'🥝',cat:'smoothie',desc:'Épinards, kiwi, pomme verte, gingembre.',price:7.5,stock:30},
+      {id:'d4',name:'Mango Tango',emoji:'🥭',cat:'jus',desc:'Mangue Alphonso, passion, ananas.',price:6.5,stock:35},
+      {id:'d5',name:'Berry Burst',emoji:'🍓',cat:'smoothie',desc:'Fraises, myrtilles, framboises, miel.',price:8.0,stock:25},
+      {id:'d6',name:'Chai Latte',emoji:'🫖',cat:'infusion',desc:'Thé noir, épices chai, lait végétal.',price:5.5,stock:60},
+      {id:'d7',name:'Blue Lagoon',emoji:'💙',cat:'cocktail',desc:'Curaçao bleu, citron, lavande.',price:10.0,stock:20},
+      {id:'d8',name:'Orange Squeeze',emoji:'🍊',cat:'jus',desc:'Oranges pressées, pur jus naturel.',price:5.0,stock:45}
+    ]);
+  }
+  if(!G.get('orders')) G.set('orders',[]);
+  if(!G.get('messages')) G.set('messages',[]);
+  if(!G.get('transactions')){
+    G.set('transactions',[
+      {id:'t1',type:'income',desc:'Ventes semaine 1',amount:340,date:daysAgo(14),ref:'ORD-001'},
+      {id:'t2',type:'expense',desc:'Achat ingrédients',amount:120,date:daysAgo(12),ref:'SUP-001'},
+      {id:'t3',type:'income',desc:'Ventes semaine 2',amount:520,date:daysAgo(7),ref:'ORD-002'},
+      {id:'t4',type:'expense',desc:'Emballages',amount:85,date:daysAgo(5),ref:'SUP-002'},
+      {id:'t5',type:'income',desc:'Ventes semaine 3',amount:610,date:daysAgo(2),ref:'ORD-003'}
+    ]);
+  }
+}
+
+/* ════════ STATE ════════ */
+var CU = null;
+var cart = [];
+var activeSection = '';
+var activeChatId = null;
+
+/* ════════ AUTH ════════ */
+function showTab(tab){
+  var isL = tab==='login';
+  document.getElementById('tabLogin').className = 'auth-tab'+(isL?' active':'');
+  document.getElementById('tabReg').className   = 'auth-tab'+(!isL?' active':'');
+  document.getElementById('formLogin').style.display = isL?'block':'none';
+  document.getElementById('formReg').style.display   = isL?'none':'block';
+}
+
+function doLogin(){
+  var email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  var pass  = document.getElementById('loginPass').value;
+  var users = G.get('users')||[];
+  var user  = null;
+  for(var i=0;i<users.length;i++){
+    if(users[i].email.toLowerCase()===email && users[i].pass===pass){ user=users[i]; break; }
+  }
+  if(!user){ showErr('loginErr','Email ou mot de passe incorrect'); return; }
+  CU = user;
+  G.set('session', user.id);
+  startApp();
+}
+
+function doRegister(){
+  var name  = document.getElementById('regName').value.trim();
+  var email = document.getElementById('regEmail').value.trim().toLowerCase();
+  var pass  = document.getElementById('regPass').value;
+  var err   = document.getElementById('regErr');
+  var ok    = document.getElementById('regOk');
+  err.style.display='none'; ok.style.display='none';
+  if(!name||!email||!pass){ err.textContent='Tous les champs sont requis'; err.style.display='block'; return; }
+  if(pass.length<4){ err.textContent='Mot de passe trop court (min 4)'; err.style.display='block'; return; }
+  var users = G.get('users')||[];
+  for(var i=0;i<users.length;i++){
+    if(users[i].email.toLowerCase()===email){ err.textContent='Email déjà utilisé'; err.style.display='block'; return; }
+  }
+  var nu = {id:uid(),name:name,email:email,pass:pass,role:'client',av:'🧑',created:Date.now()};
+  users.push(nu); G.set('users',users);
+  ok.textContent='Compte créé ! Connectez-vous.'; ok.style.display='block';
+  setTimeout(function(){ showTab('login'); },1600);
+}
+
+function doLogout(){
+  CU=null; cart=[];
+  G.set('session',null);
+  document.getElementById('cartFab').style.display='none';
+  document.getElementById('cartPanel').classList.remove('open');
+  document.getElementById('pageAuth').classList.add('active');
+  document.getElementById('pageApp').classList.remove('active');
+}
+
+function showErr(id,msg){
+  var el=document.getElementById(id);
+  el.textContent=msg; el.style.display='block';
+  setTimeout(function(){ el.style.display='none'; },3500);
+}
+
+/* ════════ APP START ════════ */
+function startApp(){
+  document.getElementById('pageAuth').classList.remove('active');
+  document.getElementById('pageApp').classList.add('active');
+  var rn = {gerant:'Gérant',comptable:'Comptable',client:'Client'};
+  document.getElementById('userName').textContent = CU.name;
+  document.getElementById('userAv').textContent   = CU.av||'👤';
+  document.getElementById('userRl').textContent   = rn[CU.role]||CU.role;
+  document.getElementById('roleLabel').textContent= rn[CU.role]||CU.role;
+  buildNav();
+  var def = {gerant:'dashboard',comptable:'accounting',client:'catalogue'}[CU.role]||'catalogue';
+  gotoSection(def);
+  if(CU.role==='client') document.getElementById('cartFab').style.display='flex';
+  refreshBadge();
+  document.getElementById('msgBtn').onclick = function(){ gotoSection('messages'); };
+}
+
+function buildNav(){
+  var menus = {
+    gerant:[
+      {id:'dashboard',icon:'📊',label:'Tableau de bord'},
+      {id:'drinks',icon:'🍹',label:'Boissons'},
+      {id:'orders',icon:'📋',label:'Commandes'},
+      {id:'users',icon:'👥',label:'Utilisateurs'},
+      {id:'messages',icon:'💬',label:'Messagerie'}
+    ],
+    comptable:[
+      {id:'accounting',icon:'📈',label:'Comptabilité'},
+      {id:'orders',icon:'📋',label:'Commandes'},
+      {id:'messages',icon:'💬',label:'Messagerie'}
+    ],
+    client:[
+      {id:'catalogue',icon:'🛍️',label:'Catalogue'},
+      {id:'myorders',icon:'📦',label:'Mes Commandes'},
+      {id:'messages',icon:'💬',label:'Messagerie'}
+    ]
+  };
+  var list = menus[CU.role]||[];
+  var html = '';
+  for(var i=0;i<list.length;i++){
+    var m = list[i];
+    html += '<button class="nav-item" id="nav_'+m.id+'" onclick="gotoSection(\''+m.id+'\')">'
+          + '<span class="nav-icon">'+m.icon+'</span> '+m.label
+          + (m.id==='messages'?'<span class="nb" id="navBadge">0</span>':'')
+          +'</button>';
+  }
+  document.getElementById('sidebarNav').innerHTML = html;
+}
+
+function gotoSection(id){
+  activeSection = id;
+  var items = document.querySelectorAll('.nav-item');
+  for(var i=0;i<items.length;i++) items[i].classList.remove('active');
+  var nb = document.getElementById('nav_'+id);
+  if(nb) nb.classList.add('active');
+  var titles = {dashboard:'Tableau de bord',drinks:'Gestion des Boissons',orders:'Commandes',
+    users:'Utilisateurs',accounting:'Comptabilité',catalogue:'Catalogue',myorders:'Mes Commandes',messages:'Messagerie'};
+  document.getElementById('topbarTitle').textContent = titles[id]||id;
+  var map = {dashboard:renderDashboard,drinks:renderDrinks,orders:renderOrders,users:renderUsers,
+    accounting:renderAccounting,catalogue:renderCatalogue,myorders:renderMyOrders,messages:renderMessages};
+  if(map[id]) map[id]();
+  closeSidebar();
+}
+
+/* SIDEBAR MOBILE */
+document.getElementById('hamBtn').onclick = function(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sbOverlay').classList.toggle('open');
+};
+document.getElementById('sbOverlay').onclick = closeSidebar;
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbOverlay').classList.remove('open');
+}
+
+/* ════════ DASHBOARD ════════ */
+function renderDashboard(){
+  var orders  = G.get('orders')||[];
+  var drinks  = G.get('drinks')||[];
+  var clients = (G.get('users')||[]).filter(function(u){ return u.role==='client'; });
+  var revenue = 0; for(var i=0;i<orders.length;i++) if(orders[i].status!=='annulé') revenue+=orders[i].total;
+  var pending = 0; for(var i=0;i<orders.length;i++) if(orders[i].status==='en attente') pending++;
+
+  var days=[]; var maxR=1;
+  for(var i=6;i>=0;i--){
+    var d=daysAgo(i); var rev=0;
+    for(var j=0;j<orders.length;j++) if(orders[j].date===d&&orders[j].status!=='annulé') rev+=orders[j].total;
+    if(rev>maxR) maxR=rev;
+    days.push({d:d.slice(5),rev:rev});
+  }
+
+  var chartHtml='';
+  for(var i=0;i<days.length;i++){
+    var h = days[i].rev ? Math.round(days[i].rev/maxR*110) : 2;
+    chartHtml += '<div class="bar-col"><div class="bar-fill inc" style="height:'+h+'px"></div><div class="bar-lbl">'+days[i].d+'</div></div>';
+  }
+
+  var recentRows='';
+  var slice = orders.slice(-5).reverse();
+  for(var i=0;i<slice.length;i++){
+    var o=slice[i];
+    recentRows+='<tr><td><span class="tm" style="font-size:.72rem">#'+o.id.slice(-5).toUpperCase()+'</span><br>'+esc(o.clientName)+'</td>'
+      +'<td><span class="badge '+sbg(o.status)+'">'+o.status+'</span></td>'
+      +'<td class="tg">€'+o.total.toFixed(2)+'</td></tr>';
+  }
+
+  var stockRows='';
+  for(var i=0;i<drinks.length;i++){
+    var d=drinks[i];
+    stockRows+='<tr><td>'+d.emoji+' <strong>'+esc(d.name)+'</strong></td>'
+      +'<td><span class="badge bb">'+d.cat+'</span></td>'
+      +'<td class="tg">€'+d.price.toFixed(2)+'</td>'
+      +'<td>'+d.stock+'</td>'
+      +'<td><span class="badge '+(d.stock>10?'bg':'br')+'">'+(d.stock>10?'OK':'Bas')+'</span></td></tr>';
+  }
+
+  document.getElementById('contentArea').innerHTML =
+    '<div class="stats-row">'
+    +'<div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val">€'+revenue.toFixed(0)+'</div><div class="stat-lbl">Chiffre d\'affaires</div></div>'
+    +'<div class="stat-card"><div class="stat-icon">📋</div><div class="stat-val">'+orders.length+'</div><div class="stat-lbl">Total commandes</div></div>'
+    +'<div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-val">'+pending+'</div><div class="stat-lbl">En attente</div></div>'
+    +'<div class="stat-card"><div class="stat-icon">👥</div><div class="stat-val">'+clients.length+'</div><div class="stat-lbl">Clients</div></div>'
+    +'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
+    +'<div class="card"><div class="card-head">Revenus — 7 jours</div><div class="card-body"><div class="chart">'+chartHtml+'</div></div></div>'
+    +'<div class="card"><div class="card-head">Commandes récentes <button class="btn-sm b-outline-btn" onclick="gotoSection(\'orders\')">Tout voir</button></div>'
+    +'<div class="card-body0"><div class="tw"><table>'+(orders.length===0?'<tr><td class="tm" style="padding:16px">Aucune commande</td></tr>':recentRows)+'</table></div></div></div>'
+    +'</div>'
+    +'<div class="card"><div class="card-head">Stock boissons <button class="btn-sm b-outline-btn" onclick="gotoSection(\'drinks\')">Gérer</button></div>'
+    +'<div class="card-body0"><div class="tw"><table><tr><th>Boisson</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>État</th></tr>'+stockRows+'</table></div></div></div>';
+}
+
+/* ════════ BOISSONS ════════ */
+function renderDrinks(){
+  var drinks = G.get('drinks')||[];
+  var rows='';
+  for(var i=0;i<drinks.length;i++){
+    var d=drinks[i];
+    rows+='<tr>'
+      +'<td style="font-size:1.05rem">'+d.emoji+' <strong>'+esc(d.name)+'</strong></td>'
+      +'<td><span class="badge bb">'+d.cat+'</span></td>'
+      +'<td class="tm" style="font-size:.78rem;max-width:180px">'+esc(d.desc)+'</td>'
+      +'<td class="tg">€'+d.price.toFixed(2)+'</td>'
+      +'<td class="'+(d.stock<=10?'tr':'tgr')+'">'+d.stock+'</td>'
+      +'<td style="display:flex;gap:6px">'
+      +'<button class="btn-sm b-outline-btn" onclick="openDrinkModal(\''+d.id+'\')">✏️ Modifier</button>'
+      +'<button class="btn-sm b-red-btn" onclick="delDrink(\''+d.id+'\')">🗑️</button>'
+      +'</td></tr>';
+  }
+  document.getElementById('contentArea').innerHTML =
+    '<div style="display:flex;justify-content:flex-end;margin-bottom:16px">'
+    +'<button class="btn-sm b-gold-btn" onclick="openDrinkModal(null)">+ Ajouter une boisson</button></div>'
+    +'<div class="card"><div class="card-body0"><div class="tw"><table>'
+    +'<tr><th>Boisson</th><th>Catégorie</th><th>Description</th><th>Prix</th><th>Stock</th><th>Actions</th></tr>'
+    +rows+'</table></div></div></div>';
+}
+
+function openDrinkModal(id){
+  var drinks = G.get('drinks')||[];
+  var d = null;
+  if(id) for(var i=0;i<drinks.length;i++) if(drinks[i].id===id){ d=drinks[i]; break; }
+  document.getElementById('mDrinkTitle').textContent = d?'Modifier la boisson':'Ajouter une boisson';
+  document.getElementById('eid').value    = d?d.id:'';
+  document.getElementById('ename').value  = d?d.name:'';
+  document.getElementById('eemoji').value = d?d.emoji:'🍹';
+  document.getElementById('ecat').value   = d?d.cat:'cocktail';
+  document.getElementById('edesc').value  = d?d.desc:'';
+  document.getElementById('eprice').value = d?d.price:'';
+  document.getElementById('estock').value = d?d.stock:'';
+  openModal('mDrink');
+}
+
+function saveDrink(){
+  var id    = document.getElementById('eid').value;
+  var name  = document.getElementById('ename').value.trim();
+  var emoji = document.getElementById('eemoji').value.trim()||'🍹';
+  var cat   = document.getElementById('ecat').value;
+  var desc  = document.getElementById('edesc').value.trim();
+  var price = parseFloat(document.getElementById('eprice').value);
+  var stock = parseInt(document.getElementById('estock').value);
+  if(!name||!desc||isNaN(price)||isNaN(stock)){ toast('Remplissez tous les champs','fail'); return; }
+  var drinks = G.get('drinks')||[];
+  if(id){
+    for(var i=0;i<drinks.length;i++) if(drinks[i].id===id){ drinks[i]={id:id,name:name,emoji:emoji,cat:cat,desc:desc,price:price,stock:stock}; break; }
+    toast('Boisson modifiée ✓','ok');
+  } else {
+    drinks.push({id:uid(),name:name,emoji:emoji,cat:cat,desc:desc,price:price,stock:stock});
+    toast('Boisson ajoutée ✓','ok');
+  }
+  G.set('drinks',drinks);
+  closeModal('mDrink');
+  renderDrinks();
+}
+
+function delDrink(id){
+  if(!confirm('Supprimer cette boisson ?')) return;
+  var drinks = G.get('drinks')||[];
+  var newD = [];
+  for(var i=0;i<drinks.length;i++) if(drinks[i].id!==id) newD.push(drinks[i]);
+  G.set('drinks',newD);
+  toast('Supprimée','ok');
+  renderDrinks();
+}
+
+/* ════════ COMMANDES ════════ */
+function renderOrders(){
+  var orders = (G.get('orders')||[]).slice().reverse();
+  var isG = CU.role==='gerant';
+  var statuses = ['en attente','en préparation','en livraison','livré'];
+  var icons = {'en attente':'⏳','en préparation':'👨‍🍳','en livraison':'🚚','livré':'✅'};
+  var statsHtml='';
+  for(var i=0;i<statuses.length;i++){
+    var s=statuses[i]; var cnt=0;
+    for(var j=0;j<orders.length;j++) if(orders[j].status===s) cnt++;
+    statsHtml+='<div class="stat-card"><div class="stat-icon">'+icons[s]+'</div><div class="stat-val">'+cnt+'</div><div class="stat-lbl">'+s+'</div></div>';
+  }
+  var rows='';
+  for(var i=0;i<orders.length;i++){
+    var o=orders[i];
+    var arts='';
+    for(var j=0;j<o.items.length;j++) arts+=(j>0?', ':'')+esc(o.items[j].name);
+    rows+='<tr>'
+      +'<td class="tm" style="font-size:.72rem">#'+o.id.slice(-6).toUpperCase()+'</td>'
+      +'<td>'+esc(o.clientName)+'</td>'
+      +'<td class="tm" style="font-size:.78rem">'+arts+'</td>'
+      +'<td class="tg">€'+o.total.toFixed(2)+'</td>'
+      +'<td><span class="badge '+sbg(o.status)+'">'+o.status+'</span></td>'
+      +'<td class="tm" style="font-size:.76rem">'+fmtDt(o.createdAt)+'</td>'
+      +'<td>'+(isG?'<button class="btn-sm b-outline-btn" onclick="viewOrder(\''+o.id+'\')">Détail</button>':'')+'</td></tr>';
+  }
+  document.getElementById('contentArea').innerHTML =
+    '<div class="stats-row">'+statsHtml+'</div>'
+    +'<div class="card"><div class="card-body0">'
+    +(orders.length===0?'<div class="empty-state"><div class="ei">📋</div><p>Aucune commande</p></div>':'')
+    +'<div class="tw"><table>'
+    +(orders.length?'<tr><th>Réf</th><th>Client</th><th>Articles</th><th>Total</th><th>Statut</th><th>Date</th><th></th></tr>':'')
+    +rows+'</table></div></div></div>';
+}
+
+function viewOrder(id){
+  var orders = G.get('orders')||[];
+  var o = null;
+  for(var i=0;i<orders.length;i++) if(orders[i].id===id){ o=orders[i]; break; }
+  if(!o) return;
+  var sts = ['en attente','en préparation','en livraison','livré','annulé'];
+  var opts='';
+  for(var i=0;i<sts.length;i++) opts+='<option value="'+sts[i]+'"'+(o.status===sts[i]?' selected':'')+'>'+sts[i]+'</option>';
+  var itemsHtml='';
+  for(var i=0;i<o.items.length;i++){
+    var it=o.items[i];
+    itemsHtml+='<div class="flex-sb" style="margin-bottom:8px"><span>'+esc(it.emoji)+' '+esc(it.name)+' ×'+it.qty+'</span><span class="tg">€'+(it.price*it.qty).toFixed(2)+'</span></div>';
+  }
+  document.getElementById('mOrderBody').innerHTML =
+    '<p class="tm" style="font-size:.72rem;margin-bottom:4px">Commande #'+o.id.slice(-6).toUpperCase()+'</p>'
+    +'<p class="tm" style="font-size:.78rem;margin-bottom:18px">'+fmtDt(o.createdAt)+' — Client : <strong>'+esc(o.clientName)+'</strong></p>'
+    +'<div class="form-group"><label class="form-label">Statut</label>'
+    +'<select class="form-select" id="oStatusSel">'+opts+'</select></div>'
+    +'<div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">'
+    +itemsHtml
+    +'<div class="flex-sb" style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px">'
+    +'<strong>Total</strong><span class="tg" style="font-family:\'Cormorant Garamond\',serif;font-size:1.25rem">€'+o.total.toFixed(2)+'</span></div></div>';
+  document.getElementById('mOrderFoot').innerHTML =
+    '<button class="btn-sm b-outline-btn" onclick="closeModal(\'mOrder\')">Fermer</button>'
+    +'<button class="btn-sm b-gold-btn" onclick="updateOrder(\''+o.id+'\')">Mettre à jour</button>';
+  openModal('mOrder');
+}
+
+function updateOrder(id){
+  var newStatus = document.getElementById('oStatusSel').value;
+  var orders = G.get('orders')||[];
+  for(var i=0;i<orders.length;i++) if(orders[i].id===id){ orders[i].status=newStatus; break; }
+  G.set('orders',orders);
+  closeModal('mOrder');
+  toast('Statut mis à jour ✓','ok');
+  renderOrders();
+}
+
+/* ════════ UTILISATEURS ════════ */
+function renderUsers(){
+  var users  = G.get('users')||[];
+  var orders = G.get('orders')||[];
+  var rows='';
+  for(var i=0;i<users.length;i++){
+    var u=users[i]; var cnt=0;
+    for(var j=0;j<orders.length;j++) if(orders[j].clientId===u.id) cnt++;
+    var bc = u.role==='gerant'?'bb':u.role==='comptable'?'bbl':'bg';
+    rows+='<tr><td>'+(u.av||'👤')+' '+esc(u.name)+'</td>'
+      +'<td class="tm">'+esc(u.email)+'</td>'
+      +'<td><span class="badge '+bc+'">'+u.role+'</span></td>'
+      +'<td class="tm" style="font-size:.76rem">'+new Date(u.created).toLocaleDateString('fr-FR')+'</td>'
+      +'<td>'+cnt+'</td></tr>';
+  }
+  document.getElementById('contentArea').innerHTML =
+    '<div class="card"><div class="card-body0"><div class="tw"><table>'
+    +'<tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Inscription</th><th>Commandes</th></tr>'
+    +rows+'</table></div></div></div>';
+}
+
+/* ════════ COMPTABILITÉ ════════ */
+function renderAccounting(){
+  var txBase = G.get('transactions')||[];
+  var oList  = G.get('orders')||[];
+  var all    = txBase.slice();
+  for(var i=0;i<oList.length;i++){
+    if(oList[i].status==='livré'){
+      all.push({id:oList[i].id,type:'income',desc:'Commande #'+oList[i].id.slice(-4).toUpperCase()+' — '+oList[i].clientName,
+        amount:oList[i].total,date:oList[i].date||today(),ref:'ORD-'+oList[i].id.slice(-4)});
+    }
+  }
+  var income=0,expense=0;
+  for(var i=0;i<all.length;i++){ if(all[i].type==='income') income+=all[i].amount; else expense+=all[i].amount; }
+  var balance=income-expense;
+  var nowM = new Date().toISOString().slice(0,7);
+  var mInc=0,mExp=0;
+  for(var i=0;i<all.length;i++){
+    if(all[i].date&&all[i].date.startsWith(nowM)){
+      if(all[i].type==='income') mInc+=all[i].amount; else mExp+=all[i].amount;
+    }
+  }
+
+  // 6-month chart
+  var months=[]; var maxM=1;
+  for(var i=5;i>=0;i--){
+    var d=new Date(); d.setMonth(d.getMonth()-i);
+    var key=d.toISOString().slice(0,7);
+    var lbl=d.toLocaleDateString('fr-FR',{month:'short'});
+    var inc2=0,exp2=0;
+    for(var j=0;j<all.length;j++){
+      if(all[j].date&&all[j].date.startsWith(key)){
+        if(all[j].type==='income') inc2+=all[j].amount; else exp2+=all[j].amount;
+      }
+    }
+    if(Math.max(inc2,exp2)>maxM) maxM=Math.max(inc2,exp2);
+    months.push({lbl:lbl,inc:inc2,exp:exp2});
+  }
+  var chartHtml='';
+  for(var i=0;i<months.length;i++){
+    var m=months[i];
+    var hi=m.inc?Math.round(m.inc/maxM*105):2;
+    var he=m.exp?Math.round(m.exp/maxM*105):2;
+    chartHtml+='<div class="bar-col"><div style="display:flex;gap:2px;align-items:flex-end;height:110px">'
+      +'<div class="bar-fill inc" style="height:'+hi+'px;width:100%"></div>'
+      +'<div class="bar-fill exp" style="height:'+he+'px;width:100%"></div>'
+      +'</div><div class="bar-lbl">'+m.lbl+'</div></div>';
+  }
+
+  // sort all desc
+  var sortedAll = all.slice().sort(function(a,b){ return b.date>a.date?1:-1; });
+  var txRows='';
+  for(var i=0;i<sortedAll.length;i++){
+    var t=sortedAll[i];
+    txRows+='<tr>'
+      +'<td class="tm" style="font-size:.76rem">'+t.date+'</td>'
+      +'<td><span class="badge '+(t.type==='income'?'bg':'br')+'">'+(t.type==='income'?'Entrée':'Sortie')+'</span></td>'
+      +'<td>'+esc(t.desc)+'</td>'
+      +'<td class="tm" style="font-size:.74rem">'+(t.ref||'—')+'</td>'
+      +'<td class="'+(t.type==='income'?'tgr':'tr')+'" style="font-weight:700">'+(t.type==='income'?'+':'-')+'€'+Number(t.amount).toFixed(2)+'</td></tr>';
+  }
+
+  document.getElementById('contentArea').innerHTML =
+    '<div class="stats-row">'
+    +'<div class="stat-card"><div class="stat-icon">📈</div><div class="stat-val tgr">€'+income.toFixed(0)+'</div><div class="stat-lbl">Entrées totales</div></div>'
+    +'<div class="stat-card"><div class="stat-icon">📉</div><div class="stat-val tr">€'+expense.toFixed(0)+'</div><div class="stat-lbl">Sorties totales</div></div>'
+    +'<div class="stat-card"><div class="stat-icon">💳</div><div class="stat-val '+(balance>=0?'tgr':'tr')+'">€'+balance.toFixed(0)+'</div><div class="stat-lbl">Solde net</div></div>'
+    +'<div class="stat-card"><div class="stat-icon">🧾</div><div class="stat-val">'+all.length+'</div><div class="stat-lbl">Transactions</div></div>'
+    +'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
+    +'<div class="card"><div class="card-head">Entrées vs Sorties (6 mois)</div><div class="card-body">'
+    +'<div style="display:flex;gap:14px;margin-bottom:10px">'
+    +'<span style="display:flex;align-items:center;gap:5px;font-size:.7rem"><span style="width:10px;height:10px;background:var(--green);border-radius:2px;display:inline-block"></span>Entrées</span>'
+    +'<span style="display:flex;align-items:center;gap:5px;font-size:.7rem"><span style="width:10px;height:10px;background:var(--red);border-radius:2px;display:inline-block"></span>Sorties</span>'
+    +'</div><div class="chart">'+chartHtml+'</div></div></div>'
+    +'<div class="card"><div class="card-head">Ce mois-ci <button class="btn-sm b-gold-btn" onclick="openModal(\'mTx\')">+ Ajouter</button></div>'
+    +'<div class="card-body">'
+    +'<div class="flex-sb" style="margin-bottom:10px"><span class="tm" style="font-size:.8rem">Entrées</span><span class="tgr" style="font-weight:600">€'+mInc.toFixed(2)+'</span></div>'
+    +'<div class="flex-sb" style="margin-bottom:10px"><span class="tm" style="font-size:.8rem">Sorties</span><span class="tr" style="font-weight:600">€'+mExp.toFixed(2)+'</span></div>'
+    +'<div class="flex-sb" style="border-top:1px solid var(--border);padding-top:10px"><span class="tm" style="font-size:.8rem">Solde</span>'
+    +'<span class="tg" style="font-weight:700">€'+(mInc-mExp).toFixed(2)+'</span></div>'
+    +'</div></div></div>'
+    +'<div class="card"><div class="card-head">Journal des transactions</div>'
+    +'<div class="card-body0"><div class="tw"><table>'
+    +'<tr><th>Date</th><th>Type</th><th>Description</th><th>Référence</th><th>Montant</th></tr>'
+    +txRows+'</table></div></div></div>';
+}
+
+function saveTx(){
+  var type   = document.getElementById('txType').value;
+  var desc   = document.getElementById('txDesc').value.trim();
+  var amount = parseFloat(document.getElementById('txAmount').value);
+  var ref    = document.getElementById('txRef').value.trim();
+  if(!desc||isNaN(amount)||amount<=0){ toast('Remplissez tous les champs','fail'); return; }
+  var tx = G.get('transactions')||[];
+  tx.push({id:uid(),type:type,desc:desc,amount:amount,date:today(),ref:ref});
+  G.set('transactions',tx);
+  closeModal('mTx');
+  toast('Transaction enregistrée ✓','ok');
+  renderAccounting();
+}
+
+/* ════════ CATALOGUE ════════ */
+function renderCatalogue(){
+  var drinks = G.get('drinks')||[];
+  var cats   = ['Tout','cocktail','jus','smoothie','infusion'];
+  var btnHtml='';
+  for(var i=0;i<cats.length;i++){
+    var c=cats[i];
+    var dcat = c==='Tout'?'all':c;
+    btnHtml+='<button class="btn-sm '+(i===0?'b-gold-btn':'b-outline-btn')+' flt" data-cat="'+dcat+'" onclick="filterCat(this)">'
+      +c.charAt(0).toUpperCase()+c.slice(1)+'</button>';
+  }
+  var cardsHtml='';
+  for(var i=0;i<drinks.length;i++) cardsHtml+=drinkCardHtml(drinks[i]);
+
+  document.getElementById('contentArea').innerHTML =
+    '<div class="filter-row">'+btnHtml+'</div>'
+    +'<div class="drinks-grid" id="dGrid">'+cardsHtml+'</div>';
+}
+
+function filterCat(btn){
+  var btns=document.querySelectorAll('.flt');
+  for(var i=0;i<btns.length;i++) btns[i].className='btn-sm b-outline-btn flt';
+  btn.className='btn-sm b-gold-btn flt';
+  var cat=btn.dataset.cat;
+  var drinks=G.get('drinks')||[];
+  var filtered=cat==='all'?drinks:drinks.filter(function(d){ return d.cat===cat; });
+  var html='';
+  for(var i=0;i<filtered.length;i++) html+=drinkCardHtml(filtered[i]);
+  document.getElementById('dGrid').innerHTML=html;
+}
+
+function drinkCardHtml(d){
+  return '<div class="drink-card">'
+    +'<div class="drink-img">'+d.emoji+'<div class="drink-tag">'+d.cat+'</div></div>'
+    +'<div class="drink-info">'
+    +'<div class="drink-name">'+esc(d.name)+'</div>'
+    +'<div class="drink-desc">'+esc(d.desc)+'</div>'
+    +'<div class="drink-footer">'
+    +'<div class="drink-price">€'+d.price.toFixed(2)+'</div>'
+    +'<button class="btn-sm b-gold-btn" onclick="addToCart(\''+d.id+'\')" '+(d.stock<=0?'disabled style="opacity:.4"':'')+'>'
+    +(d.stock>0?'+ Ajouter':'Épuisé')+'</button>'
+    +'</div></div></div>';
+}
+
+/* ════════ MES COMMANDES ════════ */
+function renderMyOrders(){
+  var orders = (G.get('orders')||[]).filter(function(o){ return o.clientId===CU.id; }).reverse();
+  var steps  = ['en attente','en préparation','en livraison','livré'];
+  var html   = '';
+  if(orders.length===0){
+    html='<div class="empty-state"><div class="ei">📦</div><p>Aucune commande.<br>Consultez le <span onclick="gotoSection(\'catalogue\')" style="color:var(--gold);cursor:pointer">catalogue</span> !</p></div>';
+  }
+  for(var i=0;i<orders.length;i++){
+    var o=orders[i];
+    var idx=steps.indexOf(o.status);
+    var tlHtml='<div class="timeline">';
+    for(var j=0;j<steps.length;j++){
+      var done=j<idx, cur=j===idx;
+      if(j>0) tlHtml+='<div class="tl-line '+(done||cur?'done':'')+'"></div>';
+      tlHtml+='<div class="tl-step">'
+        +'<div class="tl-dot '+(done?'done':cur?'cur':'')+'">'+(done?'✓':j+1)+'</div>'
+        +'<div class="tl-lbl">'+steps[j].replace('en ','')+'</div></div>';
+    }
+    tlHtml+='</div>';
+    var tagsHtml='';
+    for(var j=0;j<o.items.length;j++){
+      var it=o.items[j];
+      tagsHtml+='<span style="background:var(--dark3);border:1px solid var(--border);padding:3px 9px;border-radius:3px;font-size:.78rem">'+esc(it.emoji)+' '+esc(it.name)+' ×'+it.qty+'</span>';
+    }
+    html+='<div class="card">'
+      +'<div class="card-head">'
+      +'<div><span class="tm" style="font-size:.7rem">Commande #'+o.id.slice(-6).toUpperCase()+'</span><br><span style="font-size:.88rem">'+fmtDt(o.createdAt)+'</span></div>'
+      +'<span class="badge '+sbg(o.status)+'">'+o.status+'</span>'
+      +'</div><div class="card-body">'+tlHtml
+      +'<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:14px">'+tagsHtml+'</div>'
+      +'<div style="text-align:right;margin-top:10px;font-family:\'Cormorant Garamond\',serif;font-size:1.3rem;color:var(--gold)">€'+o.total.toFixed(2)+'</div>'
+      +'</div></div>';
+  }
+  document.getElementById('contentArea').innerHTML=html;
+}
+
+/* ════════ CART ════════ */
+function addToCart(drinkId){
+  var drinks=G.get('drinks')||[]; var d=null;
+  for(var i=0;i<drinks.length;i++) if(drinks[i].id===drinkId){ d=drinks[i]; break; }
+  if(!d) return;
+  var ex=null;
+  for(var i=0;i<cart.length;i++) if(cart[i].id===drinkId){ ex=cart[i]; break; }
+  if(ex) ex.qty++;
+  else cart.push({id:d.id,name:d.name,emoji:d.emoji,price:d.price,qty:1});
+  refreshCartUI();
+  toast(d.emoji+' '+d.name+' ajouté !','ok');
+}
+
+function chgQty(id,delta){
+  for(var i=0;i<cart.length;i++){
+    if(cart[i].id===id){ cart[i].qty+=delta; if(cart[i].qty<=0){ cart.splice(i,1); } break; }
+  }
+  refreshCartUI();
+}
+
+function refreshCartUI(){
+  var total=0,count=0;
+  for(var i=0;i<cart.length;i++){ total+=cart[i].price*cart[i].qty; count+=cart[i].qty; }
+  var fc=document.getElementById('fabCount');
+  fc.textContent=count; fc.style.display=count?'flex':'none';
+  document.getElementById('cartTotal').textContent='€'+total.toFixed(2);
+  if(cart.length===0){
+    document.getElementById('cartItems').innerHTML='<div class="cart-empty">🛒<br>Panier vide</div>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<cart.length;i++){
+    var it=cart[i];
+    html+='<div class="cart-item">'
+      +'<div class="ci-em">'+it.emoji+'</div>'
+      +'<div class="ci-info"><div class="ci-nm">'+esc(it.name)+'</div><div class="ci-pr">€'+(it.price*it.qty).toFixed(2)+'</div></div>'
+      +'<div class="qty-row">'
+      +'<button class="qty-btn" onclick="chgQty(\''+it.id+'\',-1)">−</button>'
+      +'<span style="font-size:.85rem;min-width:14px;text-align:center">'+it.qty+'</span>'
+      +'<button class="qty-btn" onclick="chgQty(\''+it.id+'\',1)">+</button>'
+      +'</div></div>';
+  }
+  document.getElementById('cartItems').innerHTML=html;
+}
+
+function toggleCart(){ document.getElementById('cartPanel').classList.toggle('open'); }
+
+function placeOrder(){
+  if(cart.length===0){ toast('Panier vide !','fail'); return; }
+  var orders=G.get('orders')||[];
+  var total=0; for(var i=0;i<cart.length;i++) total+=cart[i].price*cart[i].qty;
+  var items=[]; for(var i=0;i<cart.length;i++) items.push({id:cart[i].id,name:cart[i].name,emoji:cart[i].emoji,price:cart[i].price,qty:cart[i].qty});
+  var order={id:uid(),clientId:CU.id,clientName:CU.name,items:items,total:total,status:'en attente',createdAt:Date.now(),date:today()};
+  orders.push(order); G.set('orders',orders);
+  var drinks=G.get('drinks')||[];
+  for(var i=0;i<cart.length;i++){
+    for(var j=0;j<drinks.length;j++){
+      if(drinks[j].id===cart[i].id){ drinks[j].stock=Math.max(0,drinks[j].stock-cart[i].qty); break; }
+    }
+  }
+  G.set('drinks',drinks);
+  cart=[]; refreshCartUI();
+  document.getElementById('cartPanel').classList.remove('open');
+  toast('Commande passée ✓','ok');
+  gotoSection('myorders');
+}
+
+/* ════════ MESSAGERIE ════════ */
+function renderMessages(){
+  var users    = (G.get('users')||[]).filter(function(u){ return u.id!==CU.id; });
+  var messages = G.get('messages')||[];
+  document.getElementById('contentArea').innerHTML =
+    '<div class="msg-layout">'
+    +'<div class="conv-list">'
+    +'<div class="conv-search-wrap"><input class="conv-search" id="convSearch" placeholder="Rechercher..." oninput="filterConvs(this.value)"/></div>'
+    +'<div id="convListWrap"></div>'
+    +'</div>'
+    +'<div class="chat-area" id="chatArea">'
+    +'<div class="chat-empty"><div style="font-size:2rem">💬</div><p>Sélectionnez une conversation</p></div>'
+    +'</div>'
+    +'</div>';
+  buildConvList(users,messages,'');
+  if(activeChatId) openConv(activeChatId);
+}
+
+function buildConvList(users,messages,filter){
+  var filtered=filter?users.filter(function(u){ return u.name.toLowerCase().indexOf(filter.toLowerCase())>=0; }):users;
+  var html='';
+  for(var i=0;i<filtered.length;i++){
+    var u=filtered[i];
+    var conv=[];
+    for(var j=0;j<messages.length;j++){
+      var m=messages[j];
+      if((m.from===CU.id&&m.to===u.id)||(m.from===u.id&&m.to===CU.id)) conv.push(m);
+    }
+    var last=conv.length?conv[conv.length-1]:null;
+    var unread=0;
+    for(var j=0;j<conv.length;j++) if(conv[j].from===u.id&&!conv[j].read) unread++;
+    html+='<div class="conv-item '+(activeChatId===u.id?'sel':'')+'" onclick="openConv(\''+u.id+'\')">'
+      +'<div class="conv-av">'+(u.av||'👤')+'</div>'
+      +'<div style="flex:1;min-width:0">'
+      +'<div class="conv-nm">'+esc(u.name)+'</div>'
+      +'<div class="conv-prev">'+(last?esc(last.text):'Démarrer...')+'</div>'
+      +'</div>'
+      +(unread?'<div class="unread-dot">'+unread+'</div>':'')
+      +'</div>';
+  }
+  var wrap=document.getElementById('convListWrap');
+  if(wrap) wrap.innerHTML=html||'<p class="tm" style="padding:14px;font-size:.8rem">Aucun résultat</p>';
+}
+
+function filterConvs(val){
+  var users=(G.get('users')||[]).filter(function(u){ return u.id!==CU.id; });
+  buildConvList(users,G.get('messages')||[],val);
+}
+
+function openConv(userId){
+  activeChatId=userId;
+  var users=G.get('users')||[]; var other=null;
+  for(var i=0;i<users.length;i++) if(users[i].id===userId){ other=users[i]; break; }
+  if(!other) return;
+
+  // mark read
+  var messages=G.get('messages')||[];
+  for(var i=0;i<messages.length;i++){
+    if(messages[i].from===userId&&messages[i].to===CU.id) messages[i].read=true;
+  }
+  G.set('messages',messages);
+  refreshBadge();
+
+  var conv=[];
+  for(var i=0;i<messages.length;i++){
+    var m=messages[i];
+    if((m.from===CU.id&&m.to===userId)||(m.from===userId&&m.to===CU.id)) conv.push(m);
+  }
+  var rn={gerant:'Gérant',comptable:'Comptable',client:'Client'};
+  var msgsHtml='';
+  if(conv.length===0) msgsHtml='<p class="tm" style="text-align:center;font-size:.8rem;margin:auto">Envoyez le premier message</p>';
+  for(var i=0;i<conv.length;i++){
+    var m=conv[i];
+    var isMe=m.from===CU.id;
+    msgsHtml+='<div class="chat-msg '+(isMe?'me':'them')+'">'
+      +'<div class="bubble">'+esc(m.text)+'</div>'
+      +'<div class="msg-ts">'+fmtDt(m.ts)+'</div></div>';
+  }
+
+  var chatArea=document.getElementById('chatArea');
+  chatArea.innerHTML=
+    '<div class="chat-head">'
+    +'<div class="conv-av">'+(other.av||'👤')+'</div>'
+    +'<div><div class="chat-head-nm">'+esc(other.name)+'</div><div class="chat-head-rl">'+(rn[other.role]||other.role)+'</div></div>'
+    +'</div>'
+    +'<div class="chat-msgs" id="chatMsgs">'+msgsHtml+'</div>'
+    +'<div class="chat-input-row">'
+    +'<textarea class="chat-inp" id="chatInp" rows="1" placeholder="Écrire un message..." '
+    +'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg(\''+userId+'\')}"></textarea>'
+    +'<button class="send-btn" onclick="sendMsg(\''+userId+'\')">➤</button>'
+    +'</div>';
+
+  var cm=document.getElementById('chatMsgs');
+  if(cm) cm.scrollTop=cm.scrollHeight;
+
+  // rebuild conv list
+  var allOthers=(G.get('users')||[]).filter(function(u){ return u.id!==CU.id; });
+  buildConvList(allOthers,G.get('messages')||[],'');
+}
+
+function sendMsg(toId){
+  var inp=document.getElementById('chatInp');
+  var text=inp?inp.value.trim():'';
+  if(!text) return;
+  var messages=G.get('messages')||[];
+  messages.push({id:uid(),from:CU.id,to:toId,text:text,ts:Date.now(),read:false});
+  G.set('messages',messages);
+  inp.value='';
+  openConv(toId);
+}
+
+/* ════════ HELPERS ════════ */
+function sbg(s){
+  var m={'en attente':'bo','en préparation':'bbl','en livraison':'bb','livré':'bg','annulé':'br'};
+  return m[s]||'bb';
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function toast(msg,type){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast '+type;
+  setTimeout(function(){ el.classList.add('show'); },10);
+  setTimeout(function(){ el.classList.remove('show'); },2800);
+}
+function refreshBadge(){
+  if(!CU) return;
+  var messages=G.get('messages')||[];
+  var unread=0;
+  for(var i=0;i<messages.length;i++) if(messages[i].to===CU.id&&!messages[i].read) unread++;
+  var dot=document.getElementById('ndot');
+  var nb=document.getElementById('navBadge');
+  if(dot) dot.style.display=unread?'block':'none';
+  if(nb){ nb.textContent=unread; nb.style.display=unread?'inline-flex':'none'; }
+}
+
+// close modals on bg click
+(function(){
+  var bgs=document.querySelectorAll('.modal-bg');
+  for(var i=0;i<bgs.length;i++){
+    bgs[i].addEventListener('click',function(e){ if(e.target===this) this.classList.remove('open'); });
+  }
+})();
+
+setInterval(function(){ if(CU) refreshBadge(); },5000);
+
+/* ════════ INIT ════════ */
+initDB();
+// reset localStorage if gerant/comptable have old credentials
+(function(){
+  var users=G.get('users')||[];
+  var u1=null,u2=null;
+  for(var i=0;i<users.length;i++){
+    if(users[i].id==='u1') u1=users[i];
+    if(users[i].id==='u2') u2=users[i];
+  }
+  var changed=false;
+  if(u1&&u1.email!=='mbaindigssemdieudonne@gmail.com'){ u1.email='mbaindigssemdieudonne@gmail.com'; u1.pass='inconnue'; changed=true; }
+  if(u2&&u2.email!=='dieudonne@gmail.com'){ u2.email='dieudonne@gmail.com'; u2.pass='123456'; changed=true; }
+  if(changed) G.set('users',users);
+})();
+
+var sid=G.get('session');
+if(sid){
+  var users=G.get('users')||[];
+  for(var i=0;i<users.length;i++){
+    if(users[i].id===sid){ CU=users[i]; startApp(); break; }
+  }
+}
+</script>
+</body>
+</html>
